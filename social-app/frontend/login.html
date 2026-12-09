@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>socialapp · Log in</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📷</text></svg>">
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Grand+Hotel&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  body { font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; }
+  .logo { font-family:'Grand Hotel',cursive; }
+  .field { position:relative; }
+  .field input {
+    width:100%; background:#fafafa; border:1px solid #dbdbdb; border-radius:6px;
+    font-size:12px; padding:20px 8px 6px 8px; outline:none;
+  }
+  .field input:focus { border-color:#a8a8a8; }
+  .field label {
+    position:absolute; left:9px; top:13px; font-size:12px; color:#8e8e8e;
+    pointer-events:none; transform-origin:left top; transition:transform .12s ease;
+  }
+  .field input:focus + label,
+  .field input:not(:placeholder-shown) + label { transform:translateY(-8px) scale(.83); }
+  .btn-primary { background:#0095f6; }
+  .btn-primary:hover:not(:disabled) { background:#1877f2; }
+  .btn-primary:disabled { opacity:.45; cursor:not-allowed; }
+</style>
+</head>
+
+<body class="bg-[#fafafa] min-h-screen flex items-center justify-center px-4 py-8">
+<main class="w-full max-w-[350px] flex flex-col gap-2.5">
+
+  <div class="bg-white border border-[#dbdbdb] rounded-sm px-10 py-9">
+    <h1 class="logo text-[42px] leading-none text-center mb-7">socialapp</h1>
+
+    <form id="login-form" novalidate class="space-y-1.5">
+      <div class="field">
+        <input id="identifier" type="text" placeholder=" " autocomplete="username" required>
+        <label for="identifier">Phone number, username or email</label>
+      </div>
+      <div class="field">
+        <input id="password" type="password" placeholder=" " autocomplete="current-password" required>
+        <label for="password">Password</label>
+      </div>
+
+      <button id="submit" type="submit"
+              class="btn-primary w-full text-white font-semibold text-sm rounded-lg py-2 mt-3">
+        Log in
+      </button>
+
+      <p id="error" role="alert" class="hidden text-center text-[13px] text-[#ed4956] pt-2"></p>
+    </form>
+  </div>
+
+  <div class="bg-white border border-[#dbdbdb] rounded-sm py-5 text-center text-sm">
+    Don't have an account?
+    <a href="index.html" class="text-[#0095f6] font-semibold hover:underline">Sign up</a>
+  </div>
+
+  <p class="text-center text-[11px] text-[#8e8e8e] mt-4">© socialapp · meepschat.live</p>
+</main>
+
+<script src="config.js"></script>
+<script>
+(function () {
+  const { AUTH_API } = window.MEEPS_CONFIG;
+
+  const form = document.getElementById("login-form");
+  const button = document.getElementById("submit");
+  const errorBox = document.getElementById("error");
+  const identifier = document.getElementById("identifier");
+  const password = document.getElementById("password");
+
+  const refresh = () => { button.disabled = !(identifier.value.trim() && password.value); };
+  [identifier, password].forEach((f) => f.addEventListener("input", refresh));
+  refresh();
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    errorBox.classList.add("hidden");
+    button.disabled = true;
+    button.textContent = "Logging in…";
+
+    try {
+      const response = await fetch(`${AUTH_API}/api/v1/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ identifier: identifier.value.trim(), password: password.value }),
+      });
+      const body = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        errorBox.textContent =
+          typeof body.detail === "string" ? body.detail : "Sorry, those credentials didn't work.";
+        errorBox.classList.remove("hidden");
+        button.textContent = "Log in";
+        refresh();
+        return;
+      }
+
+      sessionStorage.setItem("meeps.token", body.token.access_token);
+      sessionStorage.setItem("meeps.user", JSON.stringify(body.user));
+      window.location.href = "welcome.html";
+    } catch (networkError) {
+      errorBox.textContent = `Can't reach the auth service at ${AUTH_API}. Is it running?`;
+      errorBox.classList.remove("hidden");
+      button.textContent = "Log in";
+      refresh();
+    }
+  });
+})();
+</script>
+</body>
+</html>

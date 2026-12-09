@@ -1,0 +1,15 @@
+**
+!frontend/
+!frontend/*.html
+!frontend/config.js
+!services/
+!services/auth/
+!services/auth/README.md
+!services/auth/pyproject.toml
+!services/auth/app/
+!services/auth/app/**/*.py
+!services/notification/
+!services/notification/README.md
+!services/notification/pyproject.toml
+!services/notification/app/
+!services/notification/app/**/*.py

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>socialapp · Sign up</title>
+<meta name="description" content="Sign up for socialapp — share moments with the people you care about.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📷</text></svg>">
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Grand+Hotel&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --ig-blue:#0095f6; --ig-border:#dbdbdb; --ig-grey:#8e8e8e; }
+  body { font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; }
+  .logo { font-family:'Grand Hotel',cursive; }
+  .brand-gradient { background:linear-gradient(90deg,#833ab4 0%,#fd1d1d 55%,#fcb045 100%); }
+
+  /* Floating label input — the Instagram signature field */
+  .field { position:relative; }
+  .field input {
+    width:100%; background:#fafafa; border:1px solid var(--ig-border); border-radius:6px;
+    font-size:12px; padding:20px 8px 6px 8px; outline:none; transition:border-color .15s;
+  }
+  .field input:focus { border-color:#a8a8a8; }
+  .field input.invalid { border-color:#ed4956; background:#fff5f5; }
+  .field label {
+    position:absolute; left:9px; top:13px; font-size:12px; color:var(--ig-grey);
+    pointer-events:none; transform-origin:left top; transition:transform .12s ease, color .12s ease;
+  }
+  .field input:focus + label,
+  .field input:not(:placeholder-shown) + label { transform:translateY(-8px) scale(.83); }
+
+  .btn-primary { background:var(--ig-blue); transition:background .15s, opacity .15s; }
+  .btn-primary:hover:not(:disabled) { background:#1877f2; }
+  .btn-primary:disabled { opacity:.45; cursor:not-allowed; }
+
+  /* Phone mockup */
+  .phone { width:250px; height:520px; border-radius:34px; background:#fff; box-shadow:0 0 0 10px #1a1a1a, 0 0 0 11px #333; }
+  .shimmer { background:linear-gradient(90deg,#efefef 25%,#f9f9f9 50%,#efefef 75%); background-size:200% 100%; animation:sh 1.6s infinite; }
+  @keyframes sh { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+  .fade-up { animation:fadeUp .45s ease both; }
+  .spinner { width:16px;height:16px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite; }
+  @keyframes spin { to{transform:rotate(360deg)} }
+</style>
+</head>
+
+<body class="bg-[#fafafa] min-h-screen flex items-center justify-center px-4 py-8">
+
+<main class="w-full max-w-[935px] flex items-center justify-center gap-8">
+
+  <!-- Phone mockup (desktop only) -->
+  <section class="hidden lg:flex items-center justify-center flex-shrink-0" aria-hidden="true">
+    <div class="phone overflow-hidden fade-up">
+      <div class="h-full flex flex-col">
+        <div class="flex items-center justify-between px-3 py-2 border-b border-[#efefef]">
+          <span class="logo text-xl">socialapp</span>
+          <div class="flex gap-2 text-[#262626]">
+            <span class="w-4 h-4 rounded-full border-2 border-current"></span>
+            <span class="w-4 h-4 rounded-sm border-2 border-current"></span>
+          </div>
+        </div>
+        <div class="flex gap-3 px-3 py-3 border-b border-[#efefef] overflow-hidden">
+          <div class="flex flex-col items-center gap-1 flex-shrink-0">
+            <div class="w-12 h-12 rounded-full brand-gradient p-[2px]"><div class="w-full h-full rounded-full bg-white p-[2px]"><div class="w-full h-full rounded-full bg-[#efefef]"></div></div></div>
+            <div class="h-1.5 w-9 rounded shimmer"></div>
+          </div>
+          <div class="flex flex-col items-center gap-1 flex-shrink-0">
+            <div class="w-12 h-12 rounded-full brand-gradient p-[2px]"><div class="w-full h-full rounded-full bg-white p-[2px]"><div class="w-full h-full rounded-full bg-[#efefef]"></div></div></div>
+            <div class="h-1.5 w-9 rounded shimmer"></div>
+          </div>
+          <div class="flex flex-col items-center gap-1 flex-shrink-0">
+            <div class="w-12 h-12 rounded-full brand-gradient p-[2px]"><div class="w-full h-full rounded-full bg-white p-[2px]"><div class="w-full h-full rounded-full bg-[#efefef]"></div></div></div>
+            <div class="h-1.5 w-9 rounded shimmer"></div>
+          </div>
+          <div class="flex flex-col items-center gap-1 flex-shrink-0 opacity-60">
+            <div class="w-12 h-12 rounded-full brand-gradient p-[2px]"><div class="w-full h-full rounded-full bg-white p-[2px]"><div class="w-full h-full rounded-full bg-[#efefef]"></div></div></div>
+          </div>
+        </div>
+        <div class="flex-1 overflow-hidden">
+          <div class="px-3 py-2 flex items-center gap-2">
+            <div class="w-7 h-7 rounded-full brand-gradient"></div>
+            <div class="h-2 w-20 rounded shimmer"></div>
+          </div>
+          <div class="h-44 shimmer"></div>
+          <div class="px-3 py-2 flex gap-3 text-[#262626]">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.6l-1-1a5.5 5.5 0 00-7.8 7.8l8.8 8.8 8.8-8.8a5.5 5.5 0 000-7.8z"/></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.4 8.4 0 01-9 8.5 8.9 8.9 0 01-4-1L3 21l2-5a8.4 8.4 0 01-1-4 8.5 8.5 0 018.5-8.5 8.4 8.4 0 018.5 8.5z"/></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+          </div>
+          <div class="px-3 space-y-1.5">
+            <div class="h-2 w-4/5 rounded shimmer"></div>
+            <div class="h-2 w-3/5 rounded shimmer"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Signup column -->
+  <section class="w-full max-w-[350px] flex flex-col gap-2.5">
+
+    <div class="bg-white border border-[#dbdbdb] rounded-sm px-10 py-8 fade-up">
+      <h1 class="logo text-[42px] leading-none text-center mb-3">socialapp</h1>
+      <p class="text-center text-[#8e8e8e] font-semibold text-[15px] leading-5 mb-5">
+        Sign up to see photos and videos<br>from your friends.
+      </p>
+
+      <form id="signup-form" novalidate class="space-y-1.5">
+        <div class="field">
+          <input id="email" name="email" type="email" placeholder=" " autocomplete="email" required>
+          <label for="email">Email address</label>
+        </div>
+        <div class="field">
+          <input id="full_name" name="full_name" type="text" placeholder=" " autocomplete="name" required>
+          <label for="full_name">Full Name</label>
+        </div>
+        <div class="field">
+          <input id="username" name="username" type="text" placeholder=" " autocomplete="username" required>
+          <label for="username">Username</label>
+        </div>
+        <div class="field">
+          <input id="password" name="password" type="password" placeholder=" " autocomplete="new-password" required>
+          <label for="password">Password</label>
+          <button type="button" id="toggle-password"
+                  class="absolute right-2 top-1/2 -translate-y-1/2 text-[13px] font-semibold text-[#262626] hover:text-[#8e8e8e]">
+            Show
+          </button>
+        </div>
+
+        <p id="hint" class="text-[11px] text-[#8e8e8e] leading-4 pt-1.5">
+          Passwords must be at least 8 characters. Usernames can use letters, numbers, dots and underscores.
+        </p>
+
+        <button id="submit" type="submit"
+                class="btn-primary w-full text-white font-semibold text-sm rounded-lg py-2 mt-2 flex items-center justify-center gap-2">
+          <span id="submit-label">Sign up</span>
+        </button>
+
+        <p id="error" role="alert"
+           class="hidden text-center text-[13px] text-[#ed4956] leading-4 pt-2"></p>
+      </form>
+
+      <p class="text-[11px] text-[#8e8e8e] text-center leading-4 mt-4">
+        By signing up, you agree to our Terms, Privacy Policy and Cookies Policy.
+      </p>
+    </div>
+
+    <div class="bg-white border border-[#dbdbdb] rounded-sm py-5 text-center text-sm fade-up">
+      Have an account?
+      <a href="login.html" class="text-[#0095f6] font-semibold hover:underline">Log in</a>
+    </div>
+
+    <footer class="text-center text-[11px] text-[#8e8e8e] mt-4">
+      <p>© socialapp · meepschat.live</p>
+    </footer>
+  </section>
+</main>
+
+<script src="config.js"></script>
+<script>
+(function () {
+  const { AUTH_API } = window.MEEPS_CONFIG;
+
+  const form     = document.getElementById("signup-form");
+  const button   = document.getElementById("submit");
+  const label    = document.getElementById("submit-label");
+  const errorBox = document.getElementById("error");
+  const fields   = ["email", "full_name", "username", "password"].map((id) => document.getElementById(id));
+
+  // --- password visibility toggle ---
+  const pwInput = document.getElementById("password");
+  const pwToggle = document.getElementById("toggle-password");
+  pwToggle.addEventListener("click", () => {
+    const showing = pwInput.type === "text";
+    pwInput.type = showing ? "password" : "text";
+    pwToggle.textContent = showing ? "Show" : "Hide";
+  });
+  const syncToggle = () => { pwToggle.style.display = pwInput.value ? "block" : "none"; };
+  pwInput.addEventListener("input", syncToggle);
+  syncToggle();
+
+  // --- enable the button only when the form is plausibly complete ---
+  const isComplete = () =>
+    fields.every((f) => f.value.trim().length > 0) &&
+    pwInput.value.length >= 8 &&
+    /\S+@\S+\.\S+/.test(document.getElementById("email").value);
+
+  const refresh = () => { button.disabled = !isComplete(); };
+  fields.forEach((f) => f.addEventListener("input", refresh));
+  refresh();
+
+  const showError = (message) => {
+    errorBox.textContent = message;
+    errorBox.classList.remove("hidden");
+  };
+  const clearError = () => {
+    errorBox.classList.add("hidden");
+    fields.forEach((f) => f.classList.remove("invalid"));
+  };
+
+  /** Turn FastAPI's 422 detail array into one readable sentence. */
+  const readableError = (status, body) => {
+    if (status === 409) return body.detail;
+    if (status === 422 && Array.isArray(body.detail)) {
+      const first = body.detail[0];
+      const field = (first.loc || []).slice(-1)[0];
+      const input = document.getElementById(field);
+      if (input) input.classList.add("invalid");
+      const pretty = String(field).replace("_", " ");
+      return `${pretty.charAt(0).toUpperCase()}${pretty.slice(1)}: ${first.msg.replace(/^Value error, /, "")}`;
+    }
+    return body.detail || "Something went wrong. Please try again.";
+  };
+
+  const setLoading = (loading) => {
+    button.disabled = loading || !isComplete();
+    label.textContent = loading ? "Signing up" : "Sign up";
+    const existing = button.querySelector(".spinner");
+    if (loading && !existing) button.appendChild(Object.assign(document.createElement("span"), { className: "spinner" }));
+    if (!loading && existing) existing.remove();
+  };
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    clearError();
+    setLoading(true);
+
+    const payload = {
+      email: document.getElementById("email").value.trim(),
+      full_name: document.getElementById("full_name").value.trim(),
+      username: document.getElementById("username").value.trim(),
+      password: pwInput.value,
+    };
+
+    try {
+      const response = await fetch(`${AUTH_API}/api/v1/auth/signup`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const body = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        showError(readableError(response.status, body));
+        setLoading(false);
+        return;
+      }
+
+      // Hand the session to the welcome page.
+      sessionStorage.setItem("meeps.token", body.token.access_token);
+      sessionStorage.setItem("meeps.user", JSON.stringify(body.user));
+      window.location.href = "welcome.html";
+    } catch (networkError) {
+      showError(`Can't reach the auth service at ${AUTH_API}. Is it running?`);
+      setLoading(false);
+    }
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welcome on board · socialapp</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎉</text></svg>">
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Grand+Hotel&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  body { font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; }
+  .logo { font-family:'Grand Hotel',cursive; }
+  .brand-gradient { background:linear-gradient(90deg,#833ab4 0%,#fd1d1d 55%,#fcb045 100%); }
+  .brand-text {
+    background:linear-gradient(90deg,#833ab4 0%,#fd1d1d 55%,#fcb045 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+
+  @keyframes pop { 0%{transform:scale(.5);opacity:0} 60%{transform:scale(1.08)} 100%{transform:scale(1);opacity:1} }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:none} }
+  @keyframes ring { 0%{transform:rotate(0)} 100%{transform:rotate(360deg)} }
+  .pop { animation:pop .55s cubic-bezier(.2,.9,.3,1.3) both; }
+  .fade-up { animation:fadeUp .5s ease both; }
+  .d1{animation-delay:.10s}.d2{animation-delay:.20s}.d3{animation-delay:.30s}
+  .d4{animation-delay:.40s}.d5{animation-delay:.50s}.d6{animation-delay:.60s}
+  .spin-slow { animation:ring 9s linear infinite; }
+
+  .confetti { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:50; }
+  .confetti i {
+    position:absolute; top:-12px; width:8px; height:14px; opacity:.9; border-radius:1px;
+    animation:fall linear forwards;
+  }
+  @keyframes fall {
+    to { transform:translateY(105vh) rotate(720deg); opacity:0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pop,.fade-up,.spin-slow,.confetti i { animation:none !important; opacity:1 !important; }
+    .confetti { display:none; }
+  }
+</style>
+</head>
+
+<body class="bg-[#fafafa] min-h-screen flex items-center justify-center px-4 py-10">
+
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+
+<main class="w-full max-w-[420px]">
+
+  <div class="bg-white border border-[#dbdbdb] rounded-xl px-8 sm:px-10 py-10 text-center">
+
+    <!-- Avatar with the Instagram story ring -->
+    <div class="relative w-24 h-24 mx-auto mb-6 pop">
+      <div class="absolute inset-0 rounded-full brand-gradient spin-slow"></div>
+      <div class="absolute inset-[3px] rounded-full bg-white"></div>
+      <div class="absolute inset-[6px] rounded-full bg-[#efefef] flex items-center justify-center">
+        <span id="initials" class="text-2xl font-semibold text-[#8e8e8e]">👋</span>
+      </div>
+    </div>
+
+    <h1 class="text-[28px] leading-tight font-bold text-[#111] fade-up d1">
+      Welcome on board,<br><span id="first-name" class="brand-text">friend</span>!
+    </h1>
+
+    <p class="text-[#8e8e8e] text-[15px] leading-6 mt-3 fade-up d2">
+      Your <span class="logo text-lg text-[#262626]">socialapp</span> account
+      <span id="handle" class="font-semibold text-[#262626]">@you</span> is live.
+    </p>
+
+    <div class="mt-6 rounded-lg bg-[#f7f9fc] border border-[#e9edf3] px-4 py-3 text-left fade-up d3">
+      <div class="flex items-start gap-2.5">
+        <span class="text-lg leading-none mt-0.5">✉️</span>
+        <p class="text-[13px] leading-5 text-[#3c3c3c]">
+          We sent a welcome email to
+          <span id="email" class="font-semibold break-all">your inbox</span>.
+          Not there? Check spam — it lands there sometimes.
+        </p>
+      </div>
+    </div>
+
+    <!-- Next steps -->
+    <ul class="mt-6 space-y-2.5 text-left">
+      <li class="flex items-center gap-3 fade-up d4">
+        <span class="w-8 h-8 rounded-full brand-gradient flex items-center justify-center text-white text-sm flex-shrink-0">1</span>
+        <span class="text-sm text-[#262626]">Add a profile photo</span>
+      </li>
+      <li class="flex items-center gap-3 fade-up d5">
+        <span class="w-8 h-8 rounded-full brand-gradient flex items-center justify-center text-white text-sm flex-shrink-0">2</span>
+        <span class="text-sm text-[#262626]">Find people you know</span>
+      </li>
+      <li class="flex items-center gap-3 fade-up d6">
+        <span class="w-8 h-8 rounded-full brand-gradient flex items-center justify-center text-white text-sm flex-shrink-0">3</span>
+        <span class="text-sm text-[#262626]">Share your first post</span>
+      </li>
+    </ul>
+
+    <button id="cta"
+            class="w-full bg-[#0095f6] hover:bg-[#1877f2] transition text-white font-semibold text-sm rounded-lg py-2.5 mt-8 fade-up d6">
+      Start exploring
+    </button>
+
+    <p class="mt-4 text-[13px] text-[#8e8e8e] fade-up d6">
+      <a href="index.html" id="signout" class="hover:underline">Sign out</a>
+    </p>
+  </div>
+
+  <p class="text-center text-[11px] text-[#8e8e8e] mt-5">© socialapp · meepschat.live</p>
+</main>
+
+<script src="config.js"></script>
+<script>
+(function () {
+  const { APP_NAME, AUTH_API } = window.MEEPS_CONFIG;
+
+  const token = sessionStorage.getItem("meeps.token");
+  const cached = sessionStorage.getItem("meeps.user");
+
+  // No session at all? There is nothing to welcome — go back to signup.
+  if (!token) {
+    window.location.replace("index.html");
+    return;
+  }
+
+  const render = (user) => {
+    const first = (user.full_name || user.username).trim().split(" ")[0];
+    document.getElementById("first-name").textContent = first;
+    document.getElementById("handle").textContent = "@" + user.username;
+    document.getElementById("email").textContent = user.email;
+    document.getElementById("initials").textContent =
+      (user.full_name || user.username).trim().charAt(0).toUpperCase();
+    document.title = `Welcome on board, ${first}! · ${APP_NAME}`;
+  };
+
+  if (cached) render(JSON.parse(cached));
+
+  // Confirm the token is actually valid against the API.
+  fetch(`${AUTH_API}/api/v1/auth/me`, { headers: { Authorization: `Bearer ${token}` } })
+    .then((response) => (response.ok ? response.json() : Promise.reject(response.status)))
+    .then((user) => {
+      sessionStorage.setItem("meeps.user", JSON.stringify(user));
+      render(user);
+    })
+    .catch((status) => {
+      if (status === 401) {
+        sessionStorage.clear();
+        window.location.replace("index.html");
+      }
+      // Any other failure: keep showing the cached user rather than
+      // bouncing someone out over a transient network blip.
+    });
+
+  document.getElementById("signout").addEventListener("click", () => sessionStorage.clear());
+  document.getElementById("cta").addEventListener("click", () => {
+    document.getElementById("cta").textContent = "Feed coming soon 👀";
+  });
+
+  // --- confetti ---
+  const colours = ["#833ab4", "#fd1d1d", "#fcb045", "#0095f6", "#4bd67d"];
+  const stage = document.getElementById("confetti");
+  for (let i = 0; i < 60; i++) {
+    const piece = document.createElement("i");
+    piece.style.left = Math.random() * 100 + "vw";
+    piece.style.background = colours[i % colours.length];
+    piece.style.animationDuration = 2.6 + Math.random() * 2.4 + "s";
+    piece.style.animationDelay = Math.random() * 1.2 + "s";
+    piece.style.transform = `rotate(${Math.random() * 360}deg)`;
+    stage.appendChild(piece);
+  }
+  setTimeout(() => stage.remove(), 8000);
+})();
+</script>
+</body>
+</html>

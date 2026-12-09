@@ -1,0 +1,22 @@
+.DS_Store
+
+# Terraform state, working directories, and local configuration
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json
+*.s3.tfbackend
+!*.example.s3.tfbackend
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Local environment files
+.env
+.env.*
+!.env.example
