@@ -15,7 +15,7 @@ The tree shows the main app paths and the empty files for planned deployment,
 runbook, and evidence work. Empty evidence folders are kept with placeholders.
 
 ```text
-aws-eks-gitops-deployment/
+aws-eks-deploy/
 ├── social-app/
 │   ├── .env.example
 │   ├── Dockerfile
