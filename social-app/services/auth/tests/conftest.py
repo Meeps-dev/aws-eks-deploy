@@ -7,7 +7,7 @@ notification client, so the suite needs neither Postgres nor a network.
 import os
 from collections.abc import AsyncGenerator
 
-os.environ.setdefault("JWT_SECRET", "test-secret")
+os.environ.setdefault("JWT_SECRET", "test-only-auth-jwt-signing-key-0123456789abcdef")
 os.environ.setdefault("ENVIRONMENT", "test")
 os.environ.setdefault("DEBUG", "false")
 
@@ -90,6 +90,7 @@ def signup_payload() -> dict:
         "username": "meeps",
         "full_name": "Meeps Meeps",
         "password": "SuperSecret123",
+        "jwt_secret_key": "test-only-auth-jwt-signing-key-0123456789abcdef"
     }
 
 

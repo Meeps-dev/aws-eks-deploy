@@ -2,24 +2,65 @@ FROM python:3.12-slim-bookworm AS api-base
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1
-WORKDIR /srv/app
-RUN groupadd --system meeps && useradd --system --gid meeps meeps
 
+WORKDIR /srv/app
+
+RUN groupadd --system meeps && \
+    useradd --system --gid meeps meeps
+
+# Shared dependency builder
+FROM api-base AS poetry-base
+
+ENV POETRY_VIRTUALENVS_IN_PROJECT=true \
+    POETRY_NO_INTERACTION=1
+
+RUN python -m pip install --no-cache-dir poetry==2.3.1
+
+# Auth dependencies
+FROM poetry-base AS auth-deps
+
+COPY services/auth/pyproject.toml \
+     services/auth/poetry.lock \
+     services/auth/README.md ./
+
+RUN poetry install --only main --no-root
+
+# Notification dependencies
+FROM poetry-base AS notification-deps
+
+COPY services/notification/pyproject.toml \
+     services/notification/poetry.lock \
+     services/notification/README.md ./
+
+RUN poetry install --only main --no-root
+
+# Auth runtime
 FROM api-base AS auth
-COPY services/auth/pyproject.toml services/auth/README.md ./
+
+ENV PATH="/srv/app/.venv/bin:${PATH}"
+
+COPY --from=auth-deps /srv/app/.venv /srv/app/.venv
 COPY services/auth/app ./app
-RUN python -m pip install --no-cache-dir .
+
 USER meeps
 EXPOSE 8001
+
 CMD ["python", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8001"]
 
+# Notification runtime
 FROM api-base AS notification
-COPY services/notification/pyproject.toml services/notification/README.md ./
+
+ENV PATH="/srv/app/.venv/bin:${PATH}"
+
+COPY --from=notification-deps /srv/app/.venv /srv/app/.venv
 COPY services/notification/app ./app
-RUN python -m pip install --no-cache-dir .
+
 USER meeps
 EXPOSE 8002
+
 CMD ["python", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8002"]
 
+# Frontend runtime
 FROM nginx:1.28-alpine AS frontend
+
 COPY frontend/*.html frontend/config.js /usr/share/nginx/html/

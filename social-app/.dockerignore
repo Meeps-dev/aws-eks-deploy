@@ -6,10 +6,12 @@
 !services/auth/
 !services/auth/README.md
 !services/auth/pyproject.toml
+!services/auth/poetry.lock
 !services/auth/app/
 !services/auth/app/**/*.py
 !services/notification/
 !services/notification/README.md
 !services/notification/pyproject.toml
+!services/notification/poetry.lock
 !services/notification/app/
 !services/notification/app/**/*.py

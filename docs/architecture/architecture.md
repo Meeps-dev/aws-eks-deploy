@@ -3,7 +3,7 @@
 This is the target design for the dev deployment. The existing SocialApp is
 the application baseline. AWS deployment and SQS integration are planned.
 
-- **Scope.** One repository, one EKS cluster, and one development environment
+- **Scope.** Two repositories, one EKS cluster, and one development environment
   with application namespace `meeps-dev`.
 - **Infrastructure.** Terraform provisions AWS resources.
 - **Delivery.** GitHub Actions validates and publishes artifacts. Argo CD keeps
@@ -142,9 +142,8 @@ The dev deployment keeps the signup, login, and current-user API contracts.
 - **DNS.** Confirm control and availability of the dev names. Keep the
   original apex, `www`, and `api.meepschat.live` records. Use Route 53
   aliases when Route 53 is authoritative, or the existing DNS provider.
-- **Certificates.** Complete ACM validation before enabling HTTPS. Create the
-  API alias in a second Terraform apply when the ALB DNS name and hosted-zone
-  ID are available.
+- **Certificates.** Complete ACM validation before enabling HTTPS. Create the dev DNS CNAME records in Name.com once the ALB
+  and CloudFront endpoints are available.
 - **Static hosting.** Block public access on S3 and grant CloudFront access
   using Origin Access Control (OAC). The frontend workflow uploads files with
   the correct content types and invalidates CloudFront after publishing.
@@ -292,7 +291,7 @@ The dev deployment keeps the signup, login, and current-user API contracts.
 ## GitOps, CI/CD, and resource ownership
 
 ```text
-[Developer] -- source PR --> [GitHub main]
+[Developer] -- source PR --> [aws-eks-deploy: main]
                                   |
                        [GitHub Actions CI]
                    lint/test/build/security scan
@@ -303,11 +302,11 @@ The dev deployment keeps the signup, login, and current-user API contracts.
                                   |
                            obtain digest
                                   |
-                     [GitOps image-update PR]
+                     [socialapp-gitops: image-update PR]
                                   |
                    render/validate + review/merge
                                   |
-                       [Git main: desired state]
+                       [socialapp-gitops: main, desired state]
                                   ^
                                   | pull Git / render Kustomize
                          [Argo CD repo-server]
@@ -330,11 +329,11 @@ The dev deployment keeps the signup, login, and current-user API contracts.
 - **Build each service independently.** GitHub Actions tests, builds, and
   scans each service image. It publishes a Git-SHA tag to that service's
   ECR repository.
-- **Update the desired image.** CI opens a PR that sets the immutable digest
+- **Update the desired image.** CI opens a PR in `socialapp-gitops` that sets the immutable digest
   in the service's dev overlay. Argo CD reconciles the new version after merge.
 - **Preserve PR checks.** Use a GitHub App installation token or a narrowly
   scoped alternative if the bot PR needs to trigger checks automatically.
-  If using `GITHUB_TOKEN`, follow the repository's workflow approval settings.
+  Use a scoped token with write access to the GitOps repository.
   Keep branch protections in place.
   [GitHub token behavior](https://docs.github.com/en/actions/concepts/security/github_token)
 - **Scope CI triggers.** Use path filters and concurrency controls for service
@@ -344,7 +343,7 @@ The dev deployment keeps the signup, login, and current-user API contracts.
 
 | Owner | Resources / responsibility |
 | --- | --- |
-| Terraform | Remote state, VPC, EKS, ECR, RDS, IAM, Pod Identity associations, Secrets Manager metadata, SQS/DLQ, S3, CloudFront, ACM, DNS, CloudWatch resources |
+| Terraform | Remote state, VPC, EKS, ECR, RDS, IAM, Pod Identity associations, Secrets Manager metadata, SQS/DLQ, S3, CloudFront, ACM, CloudWatch resources |
 | Platform bootstrap (Terraform or pinned Helm/CLI; one owner per release) | EKS add-ons, AWS Load Balancer Controller, CSI driver/provider, Argo CD installation, namespaces, AppProjects and root Application objects |
 | GitHub Actions | Test, build, scan, publish images, propose overlay updates; deploy static frontend; approved Terraform plans/applies |
 | Argo CD | Auth and Notification application manifests, Ingress, ServiceAccounts, SecretProviderClass, and monitoring Helm release/resources |
@@ -354,13 +353,13 @@ The dev deployment keeps the signup, login, and current-user API contracts.
 
 - **Application manifests.** Use direct Applications `socialapp-auth` and
   `socialapp-notification` in the `argocd` namespace. Point each at its
-  `gitops/apps/<service>/overlays/dev` path on `main`, with destination
+  `applications/<service>/overlays/dev` path in `socialapp-gitops` on `main`, with destination
   namespace `meeps-dev`.
 - **Project boundaries.** Restrict the application AppProject to the repository,
   destination namespace, and permitted namespaced kinds. Give monitoring a
   separate AppProject for the chart's required cluster-scoped resources.
 - **Manifest tools.** Use Kustomize for Auth and Notification and Helm for
-  third-party packages. Keep all definitions in this repository.
+  third-party packages. Keep Kubernetes delivery definitions in `socialapp-gitops`.
   [Kustomize](https://kubernetes.io/docs/tasks/manage-kubernetes-objects/kustomization/)
 
 ### First sync and recovery
@@ -512,16 +511,26 @@ The dev deployment keeps the signup, login, and current-user API contracts.
 
 ### Monitoring Applications
 
-- **Chart.** Use `gitops/argocd/applications/monitoring.yaml` to install the
+- **Chart.** Use `clusters/dev/applications/monitoring.yaml` to install the
   pinned Helm chart. Provide values from Git through Argo CD multi-source
   support, or select a single local wrapper chart.
 - **Resources.** After the chart CRDs exist, sync
-  `gitops/argocd/applications/monitoring-resources.yaml` to manage dashboards,
+  `clusters/dev/applications/monitoring-resources.yaml` to manage dashboards,
   rules, and ServiceMonitors.
 
 ## Repository layout
 
-The project uses one Git repository and one Terraform dev environment.
+| Repository | Responsibility |
+| --- | --- |
+| `aws-eks-deploy` | Application source, tests, Docker, Terraform, CI and architecture documentation |
+| `socialapp-gitops` | Kubernetes manifests, Kustomize overlays, Argo CD Applications, platform configuration and observability |
+
+The GitOps repository is the authoritative source of Kubernetes desired state.
+Application CI proposes image digest updates through cross-repository pull requests.
+Argo CD pulls and reconciles approved changes.
+
+
+The project uses two Git repositories and one Terraform dev environment.
 See the [repository tree](../../README.md#repository-tree) for the current
 paths.
 
@@ -588,7 +597,7 @@ curl --fail --silent --show-error "https://${API_HOST}/health/ready"
   monitoring.
 - **Production changes to evaluate.** Consider Multi-AZ RDS, redundant
   nodes and networking, tested backup and restore, an outbox and deduplication,
-  secret rotation, separate GitOps access, durable metrics, safer rollouts,
+  secret rotation, stricter GitOps access controls, durable metrics, safer rollouts,
   and incident paging.
 
 ### Teardown order

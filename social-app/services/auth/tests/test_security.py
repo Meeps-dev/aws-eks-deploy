@@ -62,7 +62,9 @@ def test_expired_token_is_rejected() -> None:
 
 def test_token_signed_with_another_secret_is_rejected() -> None:
     forged = jwt.encode(
-        {"sub": "user-123", "iss": settings.service_name}, "attacker-secret", algorithm="HS256"
+        {"sub": "user-123", "iss": settings.service_name},
+        "test-only-forged-jwt-signing-key-9876543210abcdef",
+        algorithm="HS256",
     )
 
     with pytest.raises(jwt.InvalidSignatureError):
