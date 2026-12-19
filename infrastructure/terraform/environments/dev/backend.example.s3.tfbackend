@@ -1,0 +1,6 @@
+bucket              = "REPLACE_WITH_STATE_BUCKET"
+key                 = "aws-eks-deploy/dev/terraform.tfstate"
+region              = "eu-west-1"
+encrypt             = true
+use_lockfile        = true
+allowed_account_ids = ["REPLACE_WITH_ACCOUNT_ID"]
