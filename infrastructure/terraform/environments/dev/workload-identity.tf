@@ -1,7 +1,8 @@
 locals {
   workload_service_accounts = {
-    auth         = "auth-sa"
-    notification = "notification-sa"
+    auth             = "auth-sa"
+    notification     = "notification-sa"
+    "auth-bootstrap" = "auth-bootstrap-sa"
   }
 
   workload_policies = {
@@ -50,6 +51,24 @@ locals {
           }
         }
       ]
+    })
+
+    "auth-bootstrap" = jsonencode({
+      Version = "2012-10-17"
+
+      Statement = [{
+        Effect = "Allow"
+
+        Action = [
+          "secretsmanager:GetSecretValue",
+          "secretsmanager:DescribeSecret"
+        ]
+
+        Resource = [
+          aws_secretsmanager_secret.auth.arn,
+          module.rds.master_secret_arn
+        ]
+      }]
     })
   }
 }
