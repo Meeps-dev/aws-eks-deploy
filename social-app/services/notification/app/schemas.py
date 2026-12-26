@@ -1,8 +1,9 @@
 """Request/response contracts for the notification service."""
 
 from typing import Literal
+from uuid import UUID
 
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field , AwareDatetime
 
 
 class WelcomeEmailRequest(BaseModel):
@@ -13,6 +14,9 @@ class WelcomeEmailRequest(BaseModel):
 
 class WelcomeEmailEvent(WelcomeEmailRequest):
     event_type: Literal["welcome_email.v1"]
+    event_id: UUID
+    occurred_at: AwareDatetime
+    full_name: str = Field(min_length=1, max_length=120)
 
 
 class NotificationAccepted(BaseModel):

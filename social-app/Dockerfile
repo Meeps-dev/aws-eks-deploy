@@ -5,8 +5,9 @@ ENV PYTHONUNBUFFERED=1 \
 
 WORKDIR /srv/app
 
-RUN groupadd --system meeps && \
-    useradd --system --gid meeps meeps
+RUN groupadd --gid 10001 meeps && \
+    useradd --uid 10001 --gid 10001 \
+    --no-create-home --shell /usr/sbin/nologin meeps
 
 # Shared dependency builder
 FROM api-base AS poetry-base
@@ -14,8 +15,12 @@ FROM api-base AS poetry-base
 ENV POETRY_VIRTUALENVS_IN_PROJECT=true \
     POETRY_NO_INTERACTION=1
 
-RUN python -m pip install --no-cache-dir poetry==2.3.1
-
+RUN --mount=type=cache,target=/root/.cache/pip \
+    python -m pip install \
+    --timeout 90 \
+    --retries 8 \
+    poetry==2.3.1
+    
 # Auth dependencies
 FROM poetry-base AS auth-deps
 
@@ -41,8 +46,9 @@ ENV PATH="/srv/app/.venv/bin:${PATH}"
 
 COPY --from=auth-deps /srv/app/.venv /srv/app/.venv
 COPY services/auth/app ./app
+COPY certificates/rds-eu-west-1-bundle.pem /etc/ssl/certs/rds-eu-west-1-bundle.pem
 
-USER meeps
+USER 10001:10001
 EXPOSE 8001
 
 CMD ["python", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8001"]
@@ -55,7 +61,7 @@ ENV PATH="/srv/app/.venv/bin:${PATH}"
 COPY --from=notification-deps /srv/app/.venv /srv/app/.venv
 COPY services/notification/app ./app
 
-USER meeps
+USER 10001:10001
 EXPOSE 8002
 
 CMD ["python", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8002"]

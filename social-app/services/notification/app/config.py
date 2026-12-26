@@ -17,6 +17,11 @@ class Settings(BaseSettings):
     environment: str = "local"
     debug: bool = True
 
+    # --- messaging ---
+    notification_mode: Literal["http", "sqs"] = "http"
+    sqs_queue_url: str | None = None
+
+    # --- email ---
     email_provider: Literal["ses", "console"] = "console"
     aws_region: str = ""
     email_from: str = ""
@@ -33,6 +38,18 @@ class Settings(BaseSettings):
         ):
             raise ValueError("SES delivery requires AWS_REGION and EMAIL_FROM")
         return self
+
+
+    @model_validator(mode="after")
+    def check_sqs_settings(self) -> "Settings":
+     if self.notification_mode == "sqs":
+        if not self.aws_region.strip():
+            raise ValueError("AWS_REGION is required in SQS mode")
+
+        if not self.sqs_queue_url or not self.sqs_queue_url.strip():
+            raise ValueError("SQS_QUEUE_URL is required in SQS mode")
+
+     return self
 
 
 @lru_cache

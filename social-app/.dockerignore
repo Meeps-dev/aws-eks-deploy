@@ -15,3 +15,5 @@
 !services/notification/poetry.lock
 !services/notification/app/
 !services/notification/app/**/*.py
+!certificates/
+!certificates/rds-eu-west-1-bundle.pem

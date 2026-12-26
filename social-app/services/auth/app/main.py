@@ -22,7 +22,8 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     logger.info("starting %s (%s)", settings.service_name, settings.environment)
-    await init_models()
+    if settings.environment in {"local", "test"}:
+        await init_models()
     yield
     logger.info("stopping %s", settings.service_name)
 

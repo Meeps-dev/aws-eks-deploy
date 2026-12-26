@@ -2,8 +2,9 @@
 
 import re
 from datetime import datetime
-
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+from typing import Literal
+from uuid import UUID
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, AwareDatetime
 
 USERNAME_RE = re.compile(r"^[a-zA-Z0-9._]+$")
 
@@ -30,6 +31,14 @@ class SignupRequest(BaseModel):
         if not stripped:
             raise ValueError("full_name must not be blank")
         return stripped
+
+class WelcomeEmailEvent(BaseModel):
+    event_type: Literal["welcome_email.v1"]
+    event_id: UUID
+    occurred_at: AwareDatetime
+    email: EmailStr
+    username: str = Field(min_length=1, max_length=30)
+    full_name: str = Field(min_length=1, max_length=120)
 
 
 class LoginRequest(BaseModel):

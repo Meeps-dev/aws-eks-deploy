@@ -6,7 +6,7 @@ from typing import Annotated
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 
 from app import crud
-from app.clients.notifications import NotificationClient, get_notification_client
+from app.clients.notifications import NotificationTransport, get_notification_client
 from app.deps import CurrentUser, DbSession
 from app.schemas import AuthResponse, LoginRequest, SignupRequest, Token, UserRead
 from app.security import create_access_token, verify_password
@@ -15,11 +15,11 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
 
-NotificationDep = Annotated[NotificationClient, Depends(get_notification_client)]
+NotificationDep = Annotated[NotificationTransport, Depends(get_notification_client)]
 
 
 async def _send_welcome_email(
-    notifications: NotificationClient, *, email: str, username: str, full_name: str
+    notifications: NotificationTransport, *, email: str, username: str, full_name: str
 ) -> None:
     """Background task wrapper.
 

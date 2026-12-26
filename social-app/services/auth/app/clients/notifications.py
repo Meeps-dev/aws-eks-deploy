@@ -8,13 +8,20 @@ persisted at that point. Every failure is logged and swallowed.
 import logging
 
 import httpx
-
 from app.config import get_settings
+from typing import Protocol
+from app.clients.sqs import SQSNotificationClient
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
 
 WELCOME_PATH = "/api/v1/notifications/welcome"
+
+
+class NotificationTransport(Protocol):
+    async def send_welcome_email(
+        self, *, email: str, username: str, full_name: str
+    ) -> bool: ...
 
 
 class NotificationClient:
@@ -48,6 +55,15 @@ class NotificationClient:
         return True
 
 
-def get_notification_client() -> NotificationClient:
-    """FastAPI dependency — overridden in tests with a fake."""
+def get_notification_client() -> NotificationTransport:
+    config = get_settings()
+
+    if config.notification_mode == "sqs":
+        assert config.sqs_queue_url is not None
+
+        return SQSNotificationClient(
+            queue_url=config.sqs_queue_url,
+            region=config.aws_region,
+        )
+
     return NotificationClient()

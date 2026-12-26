@@ -1,5 +1,6 @@
 """Notification service entrypoint."""
 
+import asyncio
 import logging
 from contextlib import asynccontextmanager
 
@@ -7,6 +8,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
+from app.consumers.sqs import SQSConsumer
 from app.routers import health, notifications
 from app.senders.factory import get_sender
 
@@ -21,14 +23,50 @@ logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    sender = get_sender()
+
     logger.info(
         "starting %s (%s) — email provider: %s",
         settings.service_name,
         settings.environment,
-        get_sender().name,
+        sender.name,
     )
-    yield
-    logger.info("stopping %s", settings.service_name)
+
+    stop = asyncio.Event()
+    task: asyncio.Task | None = None
+
+    app.state.sqs_consumer_task = None
+
+    if settings.notification_mode == "sqs":
+        assert settings.sqs_queue_url is not None
+
+        consumer = SQSConsumer(
+            queue_url=settings.sqs_queue_url,
+            region=settings.aws_region,
+            sender=sender,
+        )
+
+        task = asyncio.create_task(
+            consumer.run(stop),
+            name="notification-sqs-consumer",
+        )
+
+        app.state.sqs_consumer_task = task
+        logger.info("SQS consumer task started")
+
+    try:
+        yield
+    finally:
+        if task is not None:
+            logger.info("Stopping SQS consumer")
+            stop.set()
+
+            try:
+                await task
+            finally:
+                app.state.sqs_consumer_task = None
+
+        logger.info("stopping %s", settings.service_name)
 
 
 app = FastAPI(
