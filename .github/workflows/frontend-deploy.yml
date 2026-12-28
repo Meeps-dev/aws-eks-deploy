@@ -1,0 +1,91 @@
+name: Frontend CI/CD
+
+on:
+  push:
+    branches:
+      - main
+      - work/event-driven-application
+    paths:
+      - "social-app/frontend/**"
+      - ".github/workflows/frontend-deploy.yml"
+
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "social-app/frontend/**"
+      - ".github/workflows/frontend-deploy.yml"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  AWS_REGION: eu-west-1
+  FRONTEND_BUCKET: meeps-gitops-dev-frontend-086486762066-eu-west-1
+  CLOUDFRONT_DISTRIBUTION_ID: EOHI6MJMFTGOO
+
+jobs:
+  validate:
+    name: Validate frontend
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+
+      - name: Validate frontend files
+        run: |
+          for file in config.js index.html login.html welcome.html; do
+            test -s "social-app/frontend/$file"
+          done
+
+          node --check social-app/frontend/config.js
+
+  deploy:
+    name: Deploy frontend to AWS
+    needs: validate
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write
+
+    concurrency:
+      group: meeps-dev-frontend-deployment
+      cancel-in-progress: false
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+
+      - name: Authenticate to AWS using OIDC
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: arn:aws:iam::086486762066:role/meeps-gitops-dev-github-frontend-publisher
+          aws-region: ${{ env.AWS_REGION }}
+          role-session-name: frontend-${{ github.run_id }}
+
+      - name: Deploy static frontend
+        run: |
+          aws s3 sync social-app/frontend/ \
+            "s3://${FRONTEND_BUCKET}/" \
+            --only-show-errors
+
+      - name: Invalidate CloudFront cache
+        run: |
+          INVALIDATION_ID=$(aws cloudfront create-invalidation \
+            --distribution-id "$CLOUDFRONT_DISTRIBUTION_ID" \
+            --paths "/*" \
+            --query 'Invalidation.Id' \
+            --output text)
+
+          aws cloudfront wait invalidation-completed \
+            --distribution-id "$CLOUDFRONT_DISTRIBUTION_ID" \
+            --id "$INVALIDATION_ID"
