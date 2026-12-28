@@ -4,7 +4,7 @@ on:
   push:
     branches:
       - main
-      - work/event-driven-application
+      - work/frontend-argocd-deployment
     paths:
       - "social-app/frontend/**"
       - ".github/workflows/frontend-deploy.yml"
