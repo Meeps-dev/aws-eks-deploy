@@ -40,9 +40,18 @@ locals {
           Resource = module.sqs.welcome_email_queue_arn
         },
         {
-          Effect   = "Allow"
-          Action   = ["ses:SendEmail"]
-          Resource = "arn:aws:ses:${var.aws_region}:${var.expected_aws_account_id}:identity/${var.ses_identity_name}"
+          Effect = "Allow"
+          Action = ["ses:SendEmail"]
+
+          Resource = concat(
+            [
+              "arn:aws:ses:${var.aws_region}:${var.expected_aws_account_id}:identity/${var.ses_identity_name}"
+            ],
+            [
+              for identity in var.ses_sandbox_recipient_identities :
+              "arn:aws:ses:${var.aws_region}:${var.expected_aws_account_id}:identity/${identity}"
+            ]
+          )
 
           Condition = {
             StringEquals = {

@@ -65,6 +65,23 @@ variable "ses_from_address" {
   }
 }
 
+
+variable "ses_sandbox_recipient_identities" {
+  type        = set(string)
+  description = "Explicitly authorized SES sandbox recipient email identities"
+  default     = []
+
+  validation {
+    condition = alltrue([
+      for identity in var.ses_sandbox_recipient_identities :
+      can(regex("^[^@*?\\s]+@[^@*?\\s]+$", identity))
+    ])
+
+    error_message = "Use exact email identities without wildcards."
+  }
+}
+
+
 variable "github_oidc_subject" {
   type        = string
   description = "Exact GitHub OIDC subject for the main branch"
