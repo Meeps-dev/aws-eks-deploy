@@ -1,0 +1,67 @@
+name: Reusable Service CI
+
+on:
+  workflow_call:
+    inputs:
+      service:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  quality-gates:
+    name: Quality gates
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install Poetry
+        run: python -m pip install poetry==2.3.1
+
+      - name: Validate dependencies
+        working-directory: social-app/services/${{ inputs.service }}
+        run: poetry check --lock
+
+      - name: Install dependencies
+        working-directory: social-app/services/${{ inputs.service }}
+        run: poetry install --no-interaction
+
+      - name: Lint application
+        working-directory: social-app/services/${{ inputs.service }}
+        run: poetry run ruff check app tests
+
+      - name: Run tests with coverage
+        working-directory: social-app/services/${{ inputs.service }}
+        run: poetry run pytest --cov=app --cov-report=term-missing
+
+      - name: Build container image
+        env:
+          SERVICE: ${{ inputs.service }}
+        run: |
+          docker build \
+            --platform linux/amd64 \
+            --target "$SERVICE" \
+            --tag "meeps-${SERVICE}:ci" \
+            --file social-app/Dockerfile \
+            social-app
+
+      - name: Scan container image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: meeps-${{ inputs.service }}:ci
+          scan-type: image
+          scanners: vuln
+          format: table
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"

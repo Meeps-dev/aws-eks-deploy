@@ -1,0 +1,31 @@
+name: Auth CI
+
+on:
+  pull_request:
+
+  push:
+    branches:
+      - main
+      - "work/**"
+    paths:
+      - "social-app/services/auth/**"
+      - "social-app/Dockerfile"
+      - "social-app/.dockerignore"
+      - "social-app/certificates/**"
+      - ".github/workflows/auth-ci.yml"
+      - ".github/workflows/service-ci.yml"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: auth-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    uses: ./.github/workflows/service-ci.yml
+    with:
+      service: auth
