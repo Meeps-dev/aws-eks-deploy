@@ -20,7 +20,10 @@ RUN --mount=type=cache,target=/root/.cache/pip \
     --timeout 90 \
     --retries 8 \
     poetry==2.3.1
-    
+
+# Keep pip in the builder, outside the virtual environments copied into runtime images.
+ENV POETRY_VIRTUALENVS_OPTIONS_NO_PIP=true
+
 # Auth dependencies
 FROM poetry-base AS auth-deps
 
