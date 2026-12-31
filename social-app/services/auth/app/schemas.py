@@ -4,7 +4,8 @@ import re
 from datetime import datetime
 from typing import Literal
 from uuid import UUID
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, AwareDatetime
+
+from pydantic import AwareDatetime, BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 USERNAME_RE = re.compile(r"^[a-zA-Z0-9._]+$")
 

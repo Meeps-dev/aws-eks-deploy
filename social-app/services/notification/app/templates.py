@@ -32,17 +32,24 @@ def welcome_email(*, to: str, username: str, full_name: str = "") -> EmailMessag
     html = f"""\
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+</head>
 <body style="margin:0;padding:0;background:#fafafa;
-             font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fafafa;padding:32px 16px;">
+             font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',
+             Roboto,Helvetica,Arial,sans-serif;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
+         style="background:#fafafa;padding:32px 16px;">
     <tr><td align="center">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
-             style="max-width:520px;background:#ffffff;border:1px solid #dbdbdb;border-radius:16px;overflow:hidden;">
+             style="max-width:520px;background:#ffffff;border:1px solid #dbdbdb;
+                    border-radius:16px;overflow:hidden;">
         <tr>
           <td style="background:linear-gradient(90deg,#833ab4 0%,#fd1d1d 55%,#fcb045 100%);
                      padding:36px 32px;text-align:center;">
-            <div style="font-size:30px;font-weight:700;color:#ffffff;letter-spacing:-0.5px;">socialapp</div>
+            <div style="font-size:30px;font-weight:700;color:#ffffff;
+                        letter-spacing:-0.5px;">socialapp</div>
           </td>
         </tr>
         <tr>
@@ -51,7 +58,8 @@ def welcome_email(*, to: str, username: str, full_name: str = "") -> EmailMessag
               Welcome on board, {first_name}! 🎉
             </h1>
             <p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:#3c3c3c;">
-              Your account <strong>@{safe_username}</strong> is live. You're officially part of socialapp.
+              Your account <strong>@{safe_username}</strong> is live.
+              You're officially part of socialapp.
             </p>
             <p style="margin:0 0 28px;font-size:16px;line-height:1.6;color:#3c3c3c;">
               Add a photo, find a few people you know, and post something worth scrolling for.

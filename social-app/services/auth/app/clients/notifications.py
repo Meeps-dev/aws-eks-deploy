@@ -6,11 +6,12 @@ persisted at that point. Every failure is logged and swallowed.
 """
 
 import logging
+from typing import Protocol
 
 import httpx
-from app.config import get_settings
-from typing import Protocol
+
 from app.clients.sqs import SQSNotificationClient
+from app.config import get_settings
 
 logger = logging.getLogger(__name__)
 settings = get_settings()

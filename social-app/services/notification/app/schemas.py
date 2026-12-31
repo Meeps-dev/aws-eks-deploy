@@ -3,7 +3,7 @@
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, EmailStr, Field , AwareDatetime
+from pydantic import AwareDatetime, BaseModel, EmailStr, Field
 
 
 class WelcomeEmailRequest(BaseModel):
