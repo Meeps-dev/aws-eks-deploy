@@ -15,6 +15,8 @@ on:
       - ".github/workflows/auth-ci.yml"
       - ".github/workflows/service-ci.yml"
       - "scripts/publish-images.sh"
+      - "scripts/update-gitops.sh"
+      - ".github/workflows/gitops-promotion.yml"
 
   workflow_dispatch:
 
@@ -33,3 +35,15 @@ jobs:
     uses: ./.github/workflows/service-ci.yml
     with:
       service: auth
+
+  promote:
+    needs: ci
+    if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/work/github-actions-image-promotion') && needs.ci.outputs.image_digest != '' }}
+    uses: ./.github/workflows/gitops-promotion.yml
+    with:
+      service: auth
+      image_digest: ${{ needs.ci.outputs.image_digest }}
+      image_reference: ${{ needs.ci.outputs.image_reference }}
+      github_app_client_id: ${{ vars.GITOPS_APP_CLIENT_ID }}
+    secrets:
+      GITOPS_APP_PRIVATE_KEY: ${{ secrets.GITOPS_APP_PRIVATE_KEY }}

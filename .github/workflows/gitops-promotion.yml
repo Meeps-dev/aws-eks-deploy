@@ -1,0 +1,62 @@
+name: Reusable GitOps Promotion
+
+on:
+  workflow_call:
+    inputs:
+      service:
+        required: true
+        type: string
+      image_digest:
+        required: true
+        type: string
+      image_reference:
+        required: true
+        type: string
+      github_app_client_id:
+        required: true
+        type: string
+    secrets:
+      GITOPS_APP_PRIVATE_KEY:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  promote:
+    name: Create GitOps promotion PR
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout application repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Generate GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ inputs.github_app_client_id }}
+          private-key: ${{ secrets.GITOPS_APP_PRIVATE_KEY }}
+          owner: Meeps-dev
+          repositories: socialapp-gitops
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Checkout GitOps repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Meeps-dev/socialapp-gitops
+          ref: work/application-manifests
+          token: ${{ steps.app-token.outputs.token }}
+          path: gitops
+
+      - name: Promote image digest
+        env:
+          SERVICE: ${{ inputs.service }}
+          IMAGE_DIGEST: ${{ inputs.image_digest }}
+          IMAGE_REFERENCE: ${{ inputs.image_reference }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: bash scripts/update-gitops.sh
