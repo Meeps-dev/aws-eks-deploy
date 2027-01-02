@@ -1,10 +1,20 @@
+locals {
+  github_publisher_work_branches = {
+    auth         = "work/github-actions-image-promotion"
+    notification = "work/github-actions-image-promotion"
+    frontend     = "work/frontend-argocd-deployment"
+  }
+}
+
 resource "aws_iam_openid_connect_provider" "github" {
   url            = "https://token.actions.githubusercontent.com"
   client_id_list = ["sts.amazonaws.com"]
 }
 
+
+
 resource "aws_iam_role" "github_publisher" {
-  for_each = toset(["auth", "notification", "frontend"])
+  for_each = local.github_publisher_work_branches
 
   name = "${local.name_prefix}-github-${each.key}-publisher"
 
@@ -12,16 +22,14 @@ resource "aws_iam_role" "github_publisher" {
     Version = "2012-10-17"
 
     Statement = [
-      for subject in concat(
-        [var.github_oidc_subject],
-        each.key == "frontend" ? [
-          replace(
-            var.github_oidc_subject,
-            ":ref:refs/heads/main",
-            ":ref:refs/heads/work/frontend-argocd-deployment"
-          )
-        ] : []
-        ) : {
+      for subject in [
+        var.github_oidc_subject,
+        replace(
+          var.github_oidc_subject,
+          ":ref:refs/heads/main",
+          ":ref:refs/heads/${each.value}"
+        )
+        ] : {
         Effect = "Allow"
 
         Principal = {
@@ -40,6 +48,8 @@ resource "aws_iam_role" "github_publisher" {
     ]
   })
 }
+
+
 
 resource "aws_iam_role_policy" "github_publisher" {
   for_each = toset(["auth", "notification"])
